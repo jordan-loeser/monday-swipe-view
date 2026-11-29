@@ -33,7 +33,7 @@ class App extends React.Component {
   }
 
   pullGroupData() {
-    if (!this.state.settings.backlog_group) return;
+    if (!this.state.settings.backlog_group || !this.state.context.boardIds) return;
     this.setState({ loading: true });
     monday
       .api(
@@ -68,15 +68,19 @@ class App extends React.Component {
   componentDidMount() {
     monday.listen("settings", (res) => {
       const prevBacklogGroup = this.state.settings?.backlog_group ?? null;
-      // console.log("*******prevBacklogGroup", prevBacklogGroup);
-      // console.log("*******settings", res.data);
-      this.setState({ settings: res.data });
-      if (!prevBacklogGroup || prevBacklogGroup !== res.data?.backlog_group) {
-        this.pullGroupData();
-      }
+      this.setState({ settings: res.data }, () => {
+        if (!prevBacklogGroup || prevBacklogGroup !== res.data?.backlog_group) {
+          this.pullGroupData();
+        }
+      });
     });
     monday.listen("context", (res) => {
-      this.setState({ context: res.data });
+      const prevBoardIds = this.state.context?.boardIds;
+      this.setState({ context: res.data }, () => {
+        if (!prevBoardIds && res.data?.boardIds) {
+          this.pullGroupData();
+        }
+      });
     });
   }
 
