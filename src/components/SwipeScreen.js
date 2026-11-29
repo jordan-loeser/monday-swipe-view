@@ -101,10 +101,10 @@ const SwipeScreen = ({
       ) : (
         <>
           <CardContainer>
-            {items.map((item, i) => (
+            {items.map((item) => (
               <Swipable
-                edata-testid="swipe-cards"
-                key={`swipe-${i}`}
+                data-testid="swipe-cards"
+                key={item.id}
                 onSwipe={(dir) => onSwipe(dir, item)}
                 preventSwipe={["up", "down"]}
                 flickOnSwipe
